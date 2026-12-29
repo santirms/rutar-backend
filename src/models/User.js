@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-const Stop = require('./src/models/Stop');
 
 const UserSchema = new mongoose.Schema({
   uid: String,
