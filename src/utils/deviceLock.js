@@ -7,6 +7,10 @@
 //   log      -> (por defecto) solo registra en los logs qué cuentas se usan
 //               desde más de un dispositivo, sin bloquear a nadie
 //   enforce  -> responde 409 DEVICE_CONFLICT al dispositivo que no es el activo
+//
+// DEVICE_LOCK_EXEMPT: emails separados por coma que nunca se bloquean.
+// Ahí va la cuenta demo de los revisores de Google Play, que puede estar
+// abierta en varios dispositivos a la vez.
 
 function modo() {
   return (process.env.DEVICE_LOCK || 'log').toLowerCase();
@@ -15,6 +19,12 @@ function modo() {
 function leerDeviceId(req) {
   const id = req.headers['x-device-id'];
   return typeof id === 'string' && /^[a-zA-Z0-9-]{16,64}$/.test(id) ? id : null;
+}
+
+function exento(user) {
+  const lista = (process.env.DEVICE_LOCK_EXEMPT || '')
+    .split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+  return lista.includes(String(user.email || '').toLowerCase());
 }
 
 const corto = (id) => (id ? id.slice(0, 6) : '(ninguno)');
@@ -34,7 +44,7 @@ function reclamar(user, deviceId) {
 // Devuelve { ok, adopted }. Si adopted es true hay que guardar el user.
 function validar(user, deviceId, ruta) {
   const m = modo();
-  if (m === 'off') return { ok: true, adopted: false };
+  if (m === 'off' || exento(user)) return { ok: true, adopted: false };
 
   if (!deviceId) {
     console.warn(`📱 [device] ${user.email} en ${ruta}: SIN x-device-id (app vieja)`);
