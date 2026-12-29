@@ -283,6 +283,9 @@ app.post('/delete_account', verificarUsuario, async (req, res) => {
   // Acá el token es obligatorio, aunque el resto esté en modo permisivo
   if (!req.authUser) return res.status(401).json({ error: 'No autenticado' });
   try {
+    // Primero el historial: si algo falla, el usuario puede reintentar
+    const { deletedCount } = await Stop.deleteMany({ driverUid: req.authUser.uid });
+    console.log(`🗑️ Historial eliminado: ${deletedCount} paradas`);
     const user = await User.findOneAndDelete({ email: req.authUser.email });
     if (user?.isPro) {
       console.warn(`⚠️ [delete] ${req.authUser.email} tenía plan activo: revisar la suscripción en Mercado Pago`);
