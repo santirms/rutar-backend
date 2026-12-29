@@ -11,6 +11,7 @@ require('dotenv').config();
 // Si index.js está en la raíz, esto busca en carpeta src/
 const userController = require('./src/controllers/userController');
 const User = require('./src/models/User'); 
+const Stop = require('./src/models/Stop');
 const deviceLock = require('./src/utils/deviceLock');
 const { verificarUsuario, verificarOptimize } = require('./src/middleware/auth');
 
