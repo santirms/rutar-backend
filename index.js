@@ -278,6 +278,23 @@ app.post('/update_profile', verificarUsuario, async (req, res) => {
   }
 });
 
+// RUTA 5B: ELIMINAR CUENTA (requisito de Google Play)
+app.post('/delete_account', verificarUsuario, async (req, res) => {
+  // Acá el token es obligatorio, aunque el resto esté en modo permisivo
+  if (!req.authUser) return res.status(401).json({ error: 'No autenticado' });
+  try {
+    const user = await User.findOneAndDelete({ email: req.authUser.email });
+    if (user?.isPro) {
+      console.warn(`⚠️ [delete] ${req.authUser.email} tenía plan activo: revisar la suscripción en Mercado Pago`);
+    }
+    console.log(`🗑️ Cuenta eliminada: ${req.authUser.email}`);
+    res.json({ success: true });
+  } catch (e) {
+    console.error('Error delete_account:', e);
+    res.status(500).json({ error: 'Error de servidor' });
+  }
+});
+
 // RUTA 6: OPTIMIZAR RUTA (Route Optimization API)
 const { GoogleAuth } = require('google-auth-library');
 
