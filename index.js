@@ -310,6 +310,10 @@ app.post('/api/optimize', verificarOptimize, async (req, res) => {
       return res.status(400).json({ error: 'paradas requeridas' });
     }
 
+    const ua = req.headers['user-agent'] || '';
+    const origen = ua.startsWith('axios') ? 'ZUPPLY' : (ua.startsWith('Dart') ? 'APP' : 'OTRO');
+    console.log(`💵 [optimize] ${origen} | ${paradas.length} paradas | ~USD ${(paradas.length * 0.01).toFixed(2)} | ${req.authUser?.email || 'sin token'}`);
+
     const auth = new GoogleAuth({
       credentials: JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON),
       scopes: ['https://www.googleapis.com/auth/cloud-platform'],
