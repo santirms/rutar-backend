@@ -302,6 +302,10 @@ app.post('/delete_account', verificarUsuario, async (req, res) => {
 // RUTA 6: OPTIMIZAR RUTA (Route Optimization API)
 const { GoogleAuth } = require('google-auth-library');
 
+// Rutas ya calculadas: si piden lo mismo dentro de los 15 min, no se le paga de nuevo a Google
+const cacheRutas = new Map();
+const CACHE_RUTAS_MS = 15 * 60 * 1000;
+
 app.post('/api/optimize', verificarOptimize, async (req, res) => {
   try {
     const { paradas, origin, conDetalle, destination } = req.body;
@@ -312,6 +316,14 @@ app.post('/api/optimize', verificarOptimize, async (req, res) => {
 
     const ua = req.headers['user-agent'] || '';
     const origen = ua.startsWith('axios') ? 'ZUPPLY' : (ua.startsWith('Dart') ? 'APP' : 'OTRO');
+
+    const claveRuta = JSON.stringify([origin, destination || null, !!conDetalle, paradas.map((p) => [p.lat, p.lng])]);
+    const guardada = cacheRutas.get(claveRuta);
+    if (guardada && Date.now() - guardada.t < CACHE_RUTAS_MS) {
+      console.log(`♻️ [optimize] ${origen} | ruta repetida, ${paradas.length} paradas sin costo`);
+      return res.json(guardada.respuesta);
+    }
+
     console.log(`💵 [optimize] ${origen} | ${paradas.length} paradas | ~USD ${(paradas.length * 0.01).toFixed(2)} | ${req.authUser?.email || 'sin token'}`);
 
     const auth = new GoogleAuth({
@@ -408,6 +420,9 @@ app.post('/api/optimize', verificarOptimize, async (req, res) => {
         totalDistanceMeters: agg.travelDistanceMeters ?? (sumaDist || null),
       };
     }
+
+    if (visits.length) cacheRutas.set(claveRuta, { t: Date.now(), respuesta });
+    if (cacheRutas.size > 200) cacheRutas.delete(cacheRutas.keys().next().value);
 
     res.json(respuesta);
 
