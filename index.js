@@ -324,7 +324,7 @@ app.post('/api/optimize', verificarOptimize, async (req, res) => {
       return res.json(guardada.respuesta);
     }
 
-    console.log(`💵 [optimize] ${origen} | ${paradas.length} paradas | ~USD ${(paradas.length * 0.01).toFixed(2)} | ${req.authUser?.email || 'sin token'}`);
+    console.log(`💵 [optimize] ${origen} | ${paradas.length} paradas | ~USD ${(paradas.length * 0.01).toFixed(2)} | ${req.authUser?.email || (req.headers['x-api-key'] ? 'con clave' : 'SIN IDENTIFICAR')}`);
 
     const auth = new GoogleAuth({
       credentials: JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON),
