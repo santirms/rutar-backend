@@ -16,7 +16,7 @@ const saveStop = async (req, res) => {
     }
     
     // Debug
-    console.log("📨 Datos recibidos en save_stop:", { email, status, address });
+    console.log(`📨 save_stop: ${email} | ${status}`);
 
     // A. GUARDAR EN EL HISTORIAL (Stop)
     const newStop = new Stop({
@@ -36,7 +36,7 @@ const saveStop = async (req, res) => {
         const usuarioActualizado = await User.findOneAndUpdate(
             { email: email },
             { $inc: { [updateField]: 1 } }, // $inc suma 1
-            { new: true } // Nos devuelve el usuario ya actualizado
+            { returnDocument: 'after' } // Nos devuelve el usuario ya actualizado
         );
         
         if (usuarioActualizado) {
